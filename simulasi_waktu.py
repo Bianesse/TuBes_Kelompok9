@@ -294,10 +294,9 @@ def set_dompet_kupon(akun: Akun, dk: DompetKupon) -> Akun:
 # {tambah_jam(a, j) = akun baru dengan jam_periode dan jam_paket bertambah j;
 #  belum memeriksa akhir periode/bulan}
 def tambah_jam(akun: Akun, jam: int) -> Akun:
-    sp = get_status_paket(akun)
     return make_akun(
         get_id_akun(akun),
-        make_status_paket(get_nama_paket(sp), get_sisa_kuota(sp), get_jam_paket(sp) + jam),
+        make_status_paket(get_nama_paket(get_status_paket(akun)), get_sisa_kuota(get_status_paket(akun)), get_jam_paket(get_status_paket(akun)) + jam),
         get_jam_periode(akun) + jam,
         get_dompet_kupon(akun),
         get_riwayat(akun)
@@ -348,20 +347,16 @@ def boleh_tambah_kupon_reset(kupon_rst: int) -> bool:
 # {ganti_periode(a) = akun saat periode 5-jam berakhir: kuota dipulihkan penuh sesuai
 #  paket, jam_periode = 0, streak periode & kupon reset diperbarui}
 def ganti_periode(akun: Akun) -> Akun:
-    sp = get_status_paket(akun)
-    dk = get_dompet_kupon(akun)
-    tersisa = get_sisa_kuota(sp) > 0
-    dapat = capai_lima_periode(get_streak_periode(dk), tersisa)
     return make_akun(
         get_id_akun(akun),
-        make_status_paket(get_nama_paket(sp), kuota_penuh(get_nama_paket(sp)), get_jam_paket(sp)),
+        make_status_paket(get_nama_paket(get_status_paket(akun)), kuota_penuh(get_nama_paket(get_status_paket(akun))), get_jam_paket(get_status_paket(akun))),
         0,
         make_dompet_kupon(
-            get_kupon_aktivasi(dk),
-            get_total_aktivasi_dapat(dk),
-            get_streak_bulan(dk),
-            tambah_jika(dapat and boleh_tambah_kupon_reset(get_kupon_reset(dk)), get_kupon_reset(dk)),
-            streak_periode_baru(get_streak_periode(dk), tersisa)
+            get_kupon_aktivasi(get_dompet_kupon(akun)),
+            get_total_aktivasi_dapat(get_dompet_kupon(akun)),
+            get_streak_bulan(get_dompet_kupon(akun)),
+            tambah_jika(capai_lima_periode(get_streak_periode(get_dompet_kupon(akun)), get_sisa_kuota(get_status_paket(akun)) > 0) and boleh_tambah_kupon_reset(get_kupon_reset(get_dompet_kupon(akun))), get_kupon_reset(get_dompet_kupon(akun))),
+            streak_periode_baru(get_streak_periode(get_dompet_kupon(akun)), get_sisa_kuota(get_status_paket(akun)) > 0)
         ),
         get_riwayat(akun)
     )
@@ -410,20 +405,15 @@ def diberi_kupon_aktivasi(streak_bln: int, gratis: bool, kupon_akt: int, total_d
 #  tersimpan tidak disentuh), streak bulan & kupon aktivasi diperbarui. Bulan
 #  berbayar tidak dihitung sebagai bulan gratis.}
 def ganti_bulan(akun: Akun) -> Akun:
-    sp = get_status_paket(akun)
-    dk = get_dompet_kupon(akun)
-    gratis = is_paket_gratis(sp)
-    diberi = diberi_kupon_aktivasi(get_streak_bulan(dk), gratis,
-                                   get_kupon_aktivasi(dk), get_total_aktivasi_dapat(dk))
     return make_akun(
         get_id_akun(akun),
         make_status_paket("Gratis", kuota_penuh("Gratis"), 0),
         0,
         make_dompet_kupon(
-            tambah_jika(diberi, get_kupon_aktivasi(dk)),
-            tambah_jika(diberi, get_total_aktivasi_dapat(dk)),
-            streak_bulan_baru(get_streak_bulan(dk), gratis),
-            get_kupon_reset(dk),
+            tambah_jika(diberi_kupon_aktivasi(get_streak_bulan(get_dompet_kupon(akun)), is_paket_gratis(get_status_paket(akun)), get_kupon_aktivasi(get_dompet_kupon(akun)), get_total_aktivasi_dapat(get_dompet_kupon(akun))), get_kupon_aktivasi(get_dompet_kupon(akun))),
+            tambah_jika(diberi_kupon_aktivasi(get_streak_bulan(get_dompet_kupon(akun)), is_paket_gratis(get_status_paket(akun)), get_kupon_aktivasi(get_dompet_kupon(akun)), get_total_aktivasi_dapat(get_dompet_kupon(akun))), get_total_aktivasi_dapat(get_dompet_kupon(akun))),
+            streak_bulan_baru(get_streak_bulan(get_dompet_kupon(akun)), is_paket_gratis(get_status_paket(akun))),
+            get_kupon_reset(get_dompet_kupon(akun)),
             0
         ),
         get_riwayat(akun)
@@ -453,8 +443,7 @@ def majukan_waktu_akun(akun: Akun, jam: int) -> Akun:
     if jam <= 0:
         return akun
     else:
-        langkah = langkah_waktu(akun, jam)
-        return majukan_waktu_akun(proses_batas_waktu(tambah_jam(akun, langkah)), jam - langkah)
+        return majukan_waktu_akun(proses_batas_waktu(tambah_jam(akun, langkah_waktu(akun, jam))), jam - langkah_waktu(akun, jam))
 
 # int_ke_str : integer -> string
 # {int_ke_str(n) = representasi desimal n; prasyarat: n >= 0}
@@ -483,9 +472,8 @@ def catatan_aktivasi(lama: Akun, baru: Akun) -> str:
 # catatan_reset : Akun, Akun -> string
 # {catatan_reset(lama, baru) = catatan jumlah kupon reset yang bertambah (tersimpan)}
 def catatan_reset(lama: Akun, baru: Akun) -> str:
-    selisih = get_kupon_reset(get_dompet_kupon(baru)) - get_kupon_reset(get_dompet_kupon(lama))
-    if selisih > 0:
-        return " Mendapat " + int_ke_str(selisih) + " kupon reset."
+    if get_kupon_reset(get_dompet_kupon(baru)) - get_kupon_reset(get_dompet_kupon(lama)) > 0:
+        return " Mendapat " + int_ke_str(get_kupon_reset(get_dompet_kupon(baru)) - get_kupon_reset(get_dompet_kupon(lama))) + " kupon reset."
     else:
         return ""
 
@@ -506,14 +494,12 @@ def majukan_waktu(id_target: str, jam: int, db: DatabaseAkun) -> HasilOperasi:
     elif not is_id_ada(id_target, db):
         return make_hasil(db, "Ditolak: akun '" + id_target + "' tidak ditemukan.")
     else:
-        akun_lama = cari_akun(id_target, db)
-        if akun_lama is None:
+        if cari_akun(id_target, db) is None:
             return make_hasil(db, "Ditolak: akun '" + id_target + "' tidak ditemukan.")
         else:
-            akun_baru = majukan_waktu_akun(akun_lama, jam)
             return make_hasil(
-                update_akun_rekursif(id_target, lambda a: akun_baru, db),
-                pesan_majukan(id_target, jam, akun_lama, akun_baru)
+                update_akun_rekursif(id_target, lambda a: majukan_waktu_akun(cari_akun(id_target, db), jam), db),
+                pesan_majukan(id_target, jam, cari_akun(id_target, db), majukan_waktu_akun(cari_akun(id_target, db), jam))
             )
 
 # ==============================================================================
