@@ -443,8 +443,7 @@ def majukan_waktu_akun(akun: Akun, jam: int) -> Akun:
     if jam <= 0:
         return akun
     else:
-        langkah = langkah_waktu(akun, jam)
-        return majukan_waktu_akun(proses_batas_waktu(tambah_jam(akun, langkah)), jam - langkah)
+        return majukan_waktu_akun(proses_batas_waktu(tambah_jam(akun, langkah_waktu(akun, jam))), jam - langkah_waktu(akun, jam))
 
 # int_ke_str : integer -> string
 # {int_ke_str(n) = representasi desimal n; prasyarat: n >= 0}
@@ -498,10 +497,9 @@ def majukan_waktu(id_target: str, jam: int, db: DatabaseAkun) -> HasilOperasi:
         if cari_akun(id_target, db) is None:
             return make_hasil(db, "Ditolak: akun '" + id_target + "' tidak ditemukan.")
         else:
-            akun_baru = majukan_waktu_akun(cari_akun(id_target, db), jam)
             return make_hasil(
-                update_akun_rekursif(id_target, lambda a: akun_baru, db),
-                pesan_majukan(id_target, jam, cari_akun(id_target, db), akun_baru)
+                update_akun_rekursif(id_target, lambda a: majukan_waktu_akun(cari_akun(id_target, db), jam), db),
+                pesan_majukan(id_target, jam, cari_akun(id_target, db), majukan_waktu_akun(cari_akun(id_target, db), jam))
             )
 
 # ==============================================================================
