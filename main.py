@@ -1,5 +1,5 @@
 # ==============================================================================
-# BAGIAN 1 (ANGGOTA 1): PRIMITIF DASAR, TIPE BENTUKAN, & REGISTRASI AKUN
+# BAGIAN 1 (ANGGOTA 1: KASABIAN IBRAHIM(24060126130056)): PRIMITIF DASAR, TIPE BENTUKAN, & REGISTRASI AKUN
 # ==============================================================================
 
 # --- 1.1 Primitif List, String, dan Matematika ---
@@ -264,7 +264,7 @@ def daftar_akun(id_baru: str, db: DatabaseAkun) -> HasilOperasi:
 
 
 # ==============================================================================
-# BAGIAN 2 (ANGGOTA 2): LAYANAN CHAT (4n), MANAJEMEN KUOTA (5n), & RIWAYAT
+# BAGIAN 2 (ANGGOTA 2: M. Gasti Fawwazz Azizi (24060126130079)): LAYANAN CHAT (4n), MANAJEMEN KUOTA (5n), & RIWAYAT
 # ==============================================================================
 
 # --- 2.1 Primitif Tambahan ---
@@ -372,7 +372,7 @@ def kirim_chat(id_target: str, prompt: str, db: DatabaseAkun) -> HasilOperasi:
 
 
 # ==============================================================================
-# BAGIAN 3 (ANGGOTA 3): SIMULASI PERPINDAHAN WAKTU & PEROLEHAN KUPON
+# BAGIAN 3 (ANGGOTA 3: Habel Brahmantio Calvila (24060126130134)): SIMULASI PERPINDAHAN WAKTU & PEROLEHAN KUPON
 # ==============================================================================
 
 # --- 3.1 Konstanta Aturan Waktu & Kupon ---
@@ -719,7 +719,7 @@ def majukan_waktu(id_target: str, jam: int, db: DatabaseAkun) -> HasilOperasi:
 
 
 # ==============================================================================
-# BAGIAN 4 (ANGGOTA 4): TRANSAKSI PAKET, PEMBAYARAN, & REDEEM KUPON
+# BAGIAN 4 (ANGGOTA 4: Yazid Abdul Hamid (24060126140152)): TRANSAKSI PAKET, PEMBAYARAN, & REDEEM KUPON
 # ==============================================================================
 
 # --- 4.1 Predikat & Fungsi Antara Transaksi Paket / Kupon ---
@@ -921,11 +921,11 @@ def tampil_akun(id_target: str, db: DatabaseAkun) -> Akun | None:
     return cari_akun(id_target, db)
 
 # ==============================================================================
-# BAGIAN 5: APLIKASI & PENGUJIAN ALUR 1 ARAH (BAGIAN 1 -> BAGIAN 4)
+# APLIKASI
 # ==============================================================================
 
 print("==========================================================================")
-print("TAHAP 1 (ANGGOTA 1): PRIMITIF DASAR & PENDAFTARAN AKUN")
+print("TAHAP 1: PRIMITIF DASAR & PENDAFTARAN AKUN")
 print("==========================================================================")
 print("Uji Primitif -> panjang_str('Halo'):", panjang_str("Halo"),
       "| balik_str('Halo'):", balik_str("Halo"),
@@ -955,7 +955,7 @@ print("1.6 [Cek DB]  Cari 'anonim'       :", tampil_akun("anonim", db4))
 
 
 print("\n==========================================================================")
-print("TAHAP 2 (ANGGOTA 2): LAYANAN CHAT (4n) & MANAJEMEN KUOTA (5n)")
+print("TAHAP 2: LAYANAN CHAT (4n) & MANAJEMEN KUOTA (5n)")
 print("==========================================================================")
 
 # 2.1 Normal: 'user_utama' mengirim chat 10 karakter ("Halo dunia" -> biaya 50, balasan 40)
@@ -986,7 +986,7 @@ print("2.5 [Invalid] Akun Tidak Ada      :", get_pesan_hasil(res9))
 
 
 print("\n==========================================================================")
-print("TAHAP 3 (ANGGOTA 3): SIMULASI PERPINDAHAN WAKTU & PEROLEHAN KUPON")
+print("TAHAP 3: SIMULASI PERPINDAHAN WAKTU & PEROLEHAN KUPON")
 print("==========================================================================")
 
 # 3.1 Normal: Majukan waktu 'user_utama' 3 jam (belum 1 periode -> kuota tetap 950, jam_periode = 3)
@@ -1036,7 +1036,7 @@ print("3.6 [Invalid] Majukan 0 Jam       :", get_pesan_hasil(res15))
 
 
 print("\n==========================================================================")
-print("TAHAP 4 (ANGGOTA 4): TRANSAKSI PAKET, PEMBAYARAN, & REDEEM KUPON")
+print("TAHAP 4: TRANSAKSI PAKET, PEMBAYARAN, & REDEEM KUPON")
 print("==========================================================================")
 
 # 4.1 Normal: Redeem kupon aktivasi saat paket Gratis -> naik ke Berbayar (100.000 kuota)
